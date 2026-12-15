@@ -1,40 +1,178 @@
-'use client';
+import { useState, type RefObject } from 'react';
+import { ArrowUpRight, Check, Copy, Linkedin, Mail, Phone, X } from 'lucide-react';
+import { contact, inLanguage, topics, type Lang, type Topic, type SectionProps } from '@/lib/portfolio';
+import { Spot } from './skills';
 
-import Link from 'next/link';
-import { Button } from '@/components/ui/button';
-import { Linkedin, Mail, Phone, MapPin } from 'lucide-react';
-
-export function Contact() {
+export function Contact({ lang, write }: SectionProps) {
+  const t = inLanguage(lang);
   return (
-    <section id="contact" className="w-full py-12 md:py-24 lg:py-32 bg-red-50">
-      <div className="container mx-auto max-w-4xl px-4 md:px-6">
-        <div className="grid items-center justify-center gap-8 text-center">
-          <div className="space-y-6">
-            <div className="inline-block rounded-lg bg-red-100 px-3 py-1 text-sm text-red-800 font-semibold">İletişim</div>
-            <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl font-headline text-red-900">Bana Ulaşın</h2>
-            <div className="space-y-4 text-red-700 md:text-lg max-w-2xl mx-auto">
-                <p className="flex items-center justify-center gap-3"><MapPin className="h-5 w-5 text-red-500"/> İzmir, Türkiye</p>
-                <p className="flex items-center justify-center gap-3"><Phone className="h-5 w-5 text-red-500"/> +90 (542) 331 93 85</p>
-                <p className="flex items-center justify-center gap-3"><Mail className="h-5 w-5 text-red-500"/> celik.suna@gmail.com</p>
-            </div>
-            <p className="max-w-[600px] text-red-700 md:text-xl/relaxed mx-auto">
-              Bir sorunuz mu var veya işbirliği mi yapmak istiyorsunuz? Bana bir e-posta gönderin, en kısa sürede size geri döneceğim. Beni ayrıca aşağıdaki platformlarda da bulabilirsiniz.
-            </p>
-            <div className="flex gap-4 pt-4 justify-center">
-               <Button asChild size="lg" className="bg-red-500 hover:bg-red-600 text-white">
-                <a href="mailto:celik.suna@gmail.com">
-                  <Mail className="mr-2 h-4 w-4" /> E-posta Gönder
-                </a>
-              </Button>
-              <Button asChild variant="outline" size="lg" className="border-red-300 text-red-600 hover:bg-red-100 hover:text-red-700">
-                <Link href="https://www.linkedin.com/in/suna-celik-a4335b35/" target="_blank" rel="noopener noreferrer">
-                  <Linkedin className="mr-2 h-4 w-4" /> LinkedIn
-                </Link>
-              </Button>
-            </div>
-          </div>
+    <section className="contact section" id="contact" aria-labelledby="contact-title">
+      <div className="wrap contact-layout">
+        <div>
+          <p className="kicker">{t('İletişim', 'Contact')}</p>
+          <h2 id="contact-title">{t('Bir kahveyle başlayalım.', 'Let’s start with coffee.')}</h2>
+          <p>
+            {t(
+              'İster ilk kez yurt dışına satış yapıyor olun ister yıllardır ithalatla uğraşın, nerede desteğe ihtiyaç duyduğunuzu dinlemek isterim.',
+              'Whether you’re selling abroad for the first time or have been importing for years, I’d love to hear where you could use a hand.',
+            )}
+          </p>
+          <button className="button" type="button" onClick={() => write('general')}>
+            {t('Bana yazın', 'Write to me')} <ArrowUpRight size={19} />
+          </button>
         </div>
+        <Spot name="coffee" />
+        <address>
+          <div className="address-name">
+            Suna Çelik <span>İzmir, Türkiye</span>
+          </div>
+          {contact.email && (
+            <a href={'mailto:' + contact.email}>
+              <Mail size={20} />
+              {contact.email}
+            </a>
+          )}
+          {contact.tel && (
+            <a href={'tel:' + contact.tel.replaceAll(' ', '')}>
+              <Phone size={20} />
+              {contact.tel}
+            </a>
+          )}
+          <a href={contact.linkedin} target="_blank" rel="noopener noreferrer">
+            <Linkedin size={20} />
+            {t('LinkedIn profili', 'LinkedIn profile')} <ArrowUpRight size={15} />
+          </a>
+        </address>
       </div>
     </section>
+  );
+}
+
+type LetterProps = {
+  dialog: RefObject<HTMLDialogElement>;
+  lang: Lang;
+  topic: Topic;
+  setTopic: (t: Topic) => void;
+};
+
+export function Letter({ dialog, lang, topic, setTopic }: LetterProps) {
+  const t = inLanguage(lang);
+  const [message, setMessage] = useState('');
+  const [copied, setCopied] = useState<'yes' | 'manual' | null>(null);
+  const subject = topics[topic][lang];
+  const startingPoint =
+    topic === 'references'
+      ? t(
+          'Çalışmalarınız hakkında bir referans rica edebilir miyim?',
+          'Could you share a professional reference for your work?',
+        )
+      : t(
+          subject + ' konusunda sizinle görüşmek isterim.',
+          'I’d like to talk to you about ' + subject.toLowerCase() + '.',
+        );
+  const emailBody = t('Merhaba Suna Hanım,', 'Dear Ms Çelik,') + '\n\n' + (message.trim() || startingPoint);
+  const href =
+    'mailto:' +
+    contact.email +
+    '?subject=' +
+    encodeURIComponent(subject) +
+    '&body=' +
+    encodeURIComponent(emailBody);
+  const draft = contact.email ? [contact.email, subject, '', emailBody].join('\n') : emailBody;
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(draft);
+      setCopied('yes');
+    } catch {
+      setCopied('manual');
+    }
+  }
+  return (
+    <dialog
+      className="letter"
+      ref={dialog}
+      aria-labelledby="write-title"
+      onClose={() => setCopied(null)}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) dialog.current?.close();
+      }}
+    >
+      <div className="letter-paper">
+        <button
+          className="round close"
+          type="button"
+          aria-label={t('Kapat', 'Close')}
+          onClick={() => dialog.current?.close()}
+        >
+          <X size={18} />
+        </button>
+        <h2 id="write-title">{t('Suna’ya yazın', 'Write to Suna')}</h2>
+        {contact.email && <p>{contact.email}</p>}
+        <label>
+          {t('Konu', 'Subject')}
+          <select
+            value={topic}
+            onChange={(e) => {
+              setTopic(e.target.value as Topic);
+              setCopied(null);
+            }}
+          >
+            {(Object.keys(topics) as Topic[]).map((key) => (
+              <option key={key} value={key}>
+                {topics[key][lang]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          {t('Mesajınız', 'Message')}
+          <textarea
+            rows={4}
+            maxLength={600}
+            placeholder={startingPoint}
+            value={message}
+            onChange={(e) => {
+              setMessage(e.target.value);
+              setCopied(null);
+            }}
+          />
+        </label>
+        <p className="hint">
+          {contact.email
+            ? t(
+                'Taslak e-posta uygulamanızda açılır. Son hâlini kontrol edip oradan gönderebilirsiniz.',
+                'Your draft opens in your email app. Review and send it there.',
+              )
+            : t(
+                'Taslağı kopyalayıp LinkedIn üzerinden bana yazabilirsiniz. Mesajınızı yalnızca siz gönderirsiniz.',
+                'Copy your draft and paste it into a LinkedIn message. You choose when to send it.',
+              )}
+        </p>
+        <div className="actions">
+          {contact.email && (
+            <a href={href} className="button">
+              {t('E-postayı aç', 'Open email')} <ArrowUpRight size={17} />
+            </a>
+          )}
+          <button type="button" className={contact.email ? 'link' : 'button'} onClick={copy}>
+            {copied === 'yes' ? <Check size={16} /> : <Copy size={16} />}
+            <span aria-live="polite">
+              {copied === 'yes' ? t('Kopyalandı', 'Copied') : t('Taslağı kopyala', 'Copy draft')}
+            </span>
+          </button>
+          {!contact.email && (
+            <a href={contact.linkedin} className="link" target="_blank" rel="noopener noreferrer">
+              {t('LinkedIn’i aç', 'Open LinkedIn')} <ArrowUpRight size={17} />
+            </a>
+          )}
+        </div>
+        {copied === 'manual' && (
+          <label>
+            {t('Kopyalamak için metni seçin', 'Select the text to copy it')}
+            <textarea rows={4} readOnly value={draft} onFocus={(e) => e.currentTarget.select()} />
+          </label>
+        )}
+      </div>
+    </dialog>
   );
 }

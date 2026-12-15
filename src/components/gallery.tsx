@@ -1,71 +1,122 @@
-'use client';
-
 import Image from 'next/image';
-import { Card, CardContent } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
+import { useState } from 'react';
+import { ArrowLeft, ArrowRight, PawPrint } from 'lucide-react';
+import { asset, inLanguage, words, type SectionProps } from '@/lib/portfolio';
 
-const galleryImages = Array.from({ length: 15 }, (_, i) => {
-  const num = (i + 2).toString().padStart(2, '0'); // 02..16
-  return {
-    src: `/images/gallery/portfolio-${num}.jpg`,
-    alt: `Portfolio Sayfa ${num}`,
-    title: `Portfolio ${num}`,
-  };
-});
+const notes = [
+  {
+    title: words('İlk görüşmede ne soralım?', 'What should we ask first?'),
+    body: words(
+      'Yeni bir müşteriyle konuşurken önce ürününüzü nerede ve nasıl kullanacağını sorun. Bazen tek bir ayrıntı, numunenin ölçüsünden ambalajın şekline kadar bütün teklifi değiştirir.',
+      'When you meet a new customer, ask where and how they will use your product. A single detail can change the entire offer, from the size of a sample to the way it’s packed.',
+    ),
+    topic: 'exports',
+  },
+  {
+    title: words('İki teklifi nasıl karşılaştıralım?', 'How do we compare two offers?'),
+    body: words(
+      'İki tedarikçinin fiyatını yan yana koymadan önce aynı miktarı ve aynı teslim noktasını konuştuğunuzdan emin olun. Birinin fiyatına dâhil olan nakliye, diğerinde size kalabilir.',
+      'Before comparing supplier prices, check that both quotes use the same quantity and delivery point. Freight may be included in one price and left to you in the other.',
+    ),
+    topic: 'imports',
+  },
+  {
+    title: words('Sevkiyattan önce son bir telefon', 'One call before shipping'),
+    body: words(
+      'Araç yola çıkmadan alıcıya bir telefon açın. Teslim saatini, boşaltma yerini ve malı kimin karşılayacağını birlikte teyit edin. Karşılıklı güven bazen bu küçük özenle başlar.',
+      'Call the buyer before the truck sets off. Confirm the delivery time, the unloading point and who will be there. Small gestures of care can be the start of a lasting relationship.',
+    ),
+    topic: 'exports',
+  },
+  {
+    title: words('Ekip masaya ne getirsin?', 'What should the team bring?'),
+    body: words(
+      'Bir teşvik projesinin ilk toplantısına satın alma, üretim ve dış ticaret ekiplerini birlikte davet edin. Aynı ürünün üç ayrı isimle takip edildiğini en başta fark etmek ne çok iş kolaylaştırır.',
+      'Invite purchasing, production and trade colleagues to the first incentive project meeting. It’s worth discovering early that the same item goes by three different names.',
+    ),
+    topic: 'projects',
+  },
+] as const;
 
-export function Gallery() {
+export function Gallery({ lang, write }: SectionProps) {
+  const t = inLanguage(lang);
+  const [index, setIndex] = useState(0);
+  const move = (delta: number) => setIndex((i) => (i + delta + notes.length) % notes.length);
+  const note = notes[index];
   return (
-    <section id="gallery" className="w-full py-12 md:py-24 lg:py-32 bg-yellow-50">
-      <div className="container mx-auto px-4 md:px-6 max-w-7xl">
-        <div className="flex flex-col items-center justify-center space-y-4 text-center">
-          <div className="space-y-2">
-            <div className="inline-block rounded-lg bg-yellow-100 text-yellow-800 px-3 py-1 text-sm font-semibold">Portfolyo</div>
-            <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl font-headline text-yellow-900">Portfolyo Görselleri</h2>
-            <p className="max-w-[900px] text-yellow-700 md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-              Çalışma geçmişimden resimler.
-            </p>
-          </div>
+    <section id="gallery" className="journal section" aria-labelledby="notes-title">
+      <div className="wrap notes-layout">
+        <div className="courier">
+          <p className="kicker">{t('İzmir’den kartpostallar', 'Postcards from İzmir')}</p>
+          <h2 id="notes-title">{t('King’in postası', 'Post from King')}</h2>
+          <button
+            className="king"
+            type="button"
+            onClick={() => move(1)}
+            aria-label={t(
+              'Bir kart daha? King’den yeni bir kart al',
+              'Another card? Get a new postcard from King',
+            )}
+          >
+            <Image
+              src={asset('king')}
+              width={640}
+              height={640}
+              alt={t(
+                'Ağzında bir zarf taşıyan golden retriever King',
+                'King, a golden retriever carrying an envelope',
+              )}
+            />
+            <span aria-hidden="true">{t('Bir kart daha?', 'Another card?')}</span>
+          </button>
         </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mt-8">
-          {galleryImages.map((image, index) => (
-            <Dialog key={index}>
-              <DialogTrigger asChild>
-                <div className="overflow-hidden rounded-lg group cursor-pointer">
-                  <Card className="overflow-hidden transition-all duration-300 ease-in-out group-hover:scale-105 group-hover:shadow-xl">
-                    <CardContent className="p-0">
-                      <div className="relative">
-                        <Image
-                          src={image.src}
-                          alt={image.alt}
-                          width={400}
-                          height={300}
-                          className="object-cover w-full h-48"
-                          onError={(e) => {
-                            e.currentTarget.src = 'https://placehold.co/400x300.png';
-                          }}
-                        />
-                      </div>
-                    </CardContent>
-                  </Card>
+        <div className="deck">
+          <article className="postcard">
+            <div className="postmark" aria-hidden="true">
+              <svg viewBox="0 0 86 40">
+                <path d="M0 6q11 -7 22 0t22 0t22 0t22 0M0 14q11 -7 22 0t22 0t22 0t22 0M0 22q11 -7 22 0t22 0t22 0t22 0M0 30q11 -7 22 0t22 0t22 0t22 0" />
+              </svg>
+              <span>
+                <PawPrint size={29} />
+              </span>
+            </div>
+            <div className="notes-stack" aria-live="polite" aria-atomic="true">
+              {notes.map((item, i) => (
+                <div key={item.title.en} className="note" aria-hidden={i !== index}>
+                  <p className="note-num">
+                    {t('Dış ticaret notları', 'Trade notes')} · 0{i + 1}
+                  </p>
+                  <h3>{item.title[lang]}</h3>
+                  <p>{item.body[lang]}</p>
                 </div>
-              </DialogTrigger>
-              <DialogContent className="max-w-4xl max-h-[90vh] p-0">
-                <div className="relative">
-                  <Image
-                    src={image.src}
-                    alt={image.alt}
-                    width={1200}
-                    height={800}
-                    className="object-contain w-full h-full max-h-[80vh]"
-                    onError={(e) => {
-                      e.currentTarget.src = 'https://placehold.co/1200x800.png';
-                    }}
-                  />
-                </div>
-              </DialogContent>
-            </Dialog>
-          ))}
+              ))}
+            </div>
+            <span className="signature">Suna Çelik</span>
+          </article>
+          <div className="pager">
+            <button type="button" className="link" onClick={() => write(note.topic)}>
+              {t('Bu konuda yazın', 'Ask about this')}
+            </button>
+            <button
+              type="button"
+              className="round"
+              aria-label={t('Önceki kart', 'Previous card')}
+              onClick={() => move(-1)}
+            >
+              <ArrowLeft size={19} />
+            </button>
+            <span>
+              {index + 1} / {notes.length}
+            </span>
+            <button
+              type="button"
+              className="round"
+              aria-label={t('Sonraki kart', 'Next card')}
+              onClick={() => move(1)}
+            >
+              <ArrowRight size={19} />
+            </button>
+          </div>
         </div>
       </div>
     </section>

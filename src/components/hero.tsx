@@ -1,32 +1,54 @@
+import { ArrowDown, ArrowUpRight, MapPin } from 'lucide-react';
 import Image from 'next/image';
+import { asset, inLanguage, type Lang } from '@/lib/portfolio';
 
-export function Hero() {
+export function Hero({ lang }: { lang: Lang }) {
+  const t = inLanguage(lang);
   return (
-    <section id="biography" className="w-full py-12 md:py-24 lg:py-32 xl:py-48 bg-purple-50">
-      <div className="container mx-auto px-4 md:px-6 max-w-7xl">
-        <div className="grid gap-6 lg:grid-cols-[1fr_500px] lg:gap-12 xl:grid-cols-[1fr_600px] items-center justify-center">
-          <Image
-            src="/images/hero/portfolio-01.jpg"
-            alt="Suna Çelik"
-            width={600}
-            height={600}
-            className="mx-auto aspect-square overflow-hidden rounded-full object-cover w-[250px] h-[250px] sm:w-full sm:h-auto"
-            data-ai-hint="portrait woman"
-          />
-          <div className="flex flex-col justify-center space-y-4">
-            <div className="space-y-4">
-              <div className="text-center lg:text-left">
-                <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none font-headline text-gray-800">
-                  Suna Çelik
-                </h1>
-                <p className="text-xl md:text-2xl text-purple-600 font-semibold">Dış Ticaret Danışmanı & Kimya Mühendisi</p>
-              </div>
-              <p className="max-w-[600px] text-gray-600 md:text-xl text-center lg:text-left mx-auto lg:mx-0">
-                Mühendislik ve yöneticilik tecrübelerimi kullanarak, 25 yıllık "Yurt Dışı Satış, Satın Alma / Tedarik & Lojistik, İhracat - İthalat operasyonları, Gümrüklü Antrepo Yönetimi" pozisyonlarındaki deneyimlerimi danışmanlık yapacağım firmalar ile paylaşmak, tüm dış ticaret konularını kapsayan bir hizmet vermek ve firmanın kalıcı dış ticaret alt yapısını oluşturacak yeni projelere imza atmayı hedefliyorum.
-              </p>
-            </div>
+    <section id="biography" aria-labelledby="name" className="hero">
+      <div className="wrap opening">
+        <div className="welcome">
+          <p className="hello">
+            {t('Merhaba, ben', 'Hello, I’m')}
+            <svg viewBox="0 0 45 40" aria-hidden="true">
+              <path d="M4 21 10 4M15 26 33 12M18 35 40 32" />
+            </svg>
+          </p>
+          <h1 id="name">Suna Çelik</h1>
+          <p className="role">
+            {t('Dış Ticaret Danışmanı', 'International Trade Consultant')} <i />{' '}
+            {t('Kimya Mühendisi', 'Chemical Engineer')}
+          </p>
+          <p className="intro">
+            {t(
+              '25 yılı aşkın dış ticaret deneyimimle, ilk tedarikçi görüşmesinden son sevkiyata kadar ekibinizin yanında oluyorum.',
+              'I bring over 25 years in international trade to your team, from the first supplier conversation to the final shipment.',
+            )}
+          </p>
+          <div className="actions">
+            <a href="#contact" className="button">
+              {t('Birlikte çalışalım', 'Let’s work together')} <ArrowUpRight size={19} />
+            </a>
+            <a href="#skills" className="link">
+              {t('Uzmanlıklarım', 'My expertise')} <ArrowDown size={17} />
+            </a>
           </div>
         </div>
+        <figure className="coast">
+          <Image
+            src={asset('izmir')}
+            width={1536}
+            height={1024}
+            priority
+            alt={t(
+              'İzmir Saat Kulesi, liman ve körfezden geçen bir yük gemisinin suluboya çizimi',
+              'A watercolour of İzmir’s clock tower, harbour and a cargo ship in the bay',
+            )}
+          />
+          <figcaption>
+            <MapPin size={18} /> İzmir, Türkiye
+          </figcaption>
+        </figure>
       </div>
     </section>
   );
