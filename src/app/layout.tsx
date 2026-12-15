@@ -1,29 +1,23 @@
-import type { Metadata } from "next";
-import "@/lib/polyfills/local-storage";
-import { Toaster } from "@/components/ui/toaster";
-import "./globals.css";
+import type { Metadata } from 'next';
+import '@fontsource-variable/dm-sans';
+import '@fontsource-variable/fraunces';
+import '@fontsource-variable/caveat';
+import '@fontsource/allura/400.css';
+import './globals.css';
+import './responsive.css';
+import './print.css';
 
 export const metadata: Metadata = {
-  title: "Suna Çelik'in Portfolyosu",
-  description: "Suna Çelik'in proje, deneyim ve ilgi alanlarını sergileyen kişisel portfolyosuna hoş geldiniz.",
+  title: 'Suna Çelik | Dış Ticaret Danışmanı ve Kimya Mühendisi',
+  description:
+    'İzmir’de ithalat, ihracat ve dış ticaret danışmanlığı. Suna Çelik ile ham madde tedariki, pazar araştırması, teşvikler ve YYS projeleri üzerine görüşün.',
+  authors: [{ name: 'Suna Çelik' }],
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="tr" className="scroll-smooth">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400..900;1,400..900&family=PT+Sans:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet" />
-      </head>
-      <body className="font-body antialiased">
-        {children}
-        <Toaster />
-      </body>
+    <html lang="tr">
+      <body>{children}</body>
     </html>
   );
 }
