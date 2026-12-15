@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Header } from '@/components/header';
 import { Hero } from '@/components/hero';
+import { Album } from '@/components/album';
 import { Skills } from '@/components/skills';
 import { Experience } from '@/components/experience';
 import { Education } from '@/components/education';
@@ -103,6 +104,7 @@ export default function Home() {
             </aside>
           </div>
         </section>
+        <Album lang={lang} />
         <Gallery lang={lang} write={write} />
         <Contact lang={lang} write={write} />
       </main>

@@ -9,6 +9,19 @@ export function Hero({ lang }: { lang: Lang }) {
       <div className="wrap opening">
         <div className="welcome">
           <p className="hello">
+            <a
+              className="portrait-link"
+              href="#album"
+              aria-label={t('Fotoğraf albümüne git', 'Go to photo album')}
+            >
+              <Image
+                src={(process.env.NEXT_PUBLIC_BASE_PATH || '') + '/images/previews/portfolio-01.webp'}
+                alt="Suna Çelik"
+                width={96}
+                height={96}
+                priority
+              />
+            </a>
             {t('Merhaba, ben', 'Hello, I’m')}
             <svg viewBox="0 0 45 40" aria-hidden="true">
               <path d="M4 21 10 4M15 26 33 12M18 35 40 32" />
