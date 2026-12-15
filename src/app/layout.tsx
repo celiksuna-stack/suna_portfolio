@@ -5,6 +5,7 @@ import '@fontsource-variable/caveat';
 import '@fontsource/allura/400.css';
 import './globals.css';
 import './responsive.css';
+import './album.css';
 import './print.css';
 
 export const metadata: Metadata = {
